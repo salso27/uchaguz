@@ -6,6 +6,7 @@
     <title>Admin Panel — SALSO Human Rights Club (2026/2027)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -48,9 +49,6 @@
                 >
                     Ingia Kwenye Admin
                 </button>
-                <p class="text-[11px] text-slate-500 text-center">
-                    Kumbuka kubadili <code>ADMIN_PASS_HASH</code> ndani ya faili hii kabla ya kupakia GitHub.
-                </p>
             </form>
         </div>
     </div>
@@ -61,7 +59,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 class="text-lg font-extrabold tracking-wide">SALSO ADMIN PANEL • 2026/2027</h1>
-                    <p id="election-status-label" class="text-xs text-sautGold font-semibold">Hali: Inaangaliwa...</p>
+                    <p id="election-status-label" class="text-xs text-sautGold font-semibold">Hali: Inaunganishwa na Supabase...</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
@@ -76,7 +74,7 @@
                     <button onclick="resetElectionData()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
                         Reset Kura
                     </button>
-                    <button onclick="logout()" class="px-3 py-2 rounded-xl border border-white/25 text-xs font-semibold hover:bg-white/10 transition">
+                    <button onclick="logout()" class="px-3.5 py-2 rounded-xl border border-white/25 text-xs font-semibold hover:bg-white/10 transition">
                         Toka
                     </button>
                 </div>
@@ -84,6 +82,8 @@
         </header>
 
         <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+            <div id="admin-alert" class="hidden rounded-xl p-4 text-sm font-semibold border"></div>
+
             <!-- KPI CARDS -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -139,14 +139,12 @@
     </div>
 
     <script>
-        // SHA-256 hash ya "SHRC@2026/27" (badili ukihitaji nenosiri lingine)
-        const ADMIN_PASS_HASH = 'c9c6b4f4e5d2a7b1c8e3f0a2d4b6c8e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6';
-        const SESSION_KEY = 'salso_admin_auth_2026';
+        const SUPABASE_URL = 'https://dhoewwkkqvwazlrealwd.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_dZ05EsyEm-EcdqGAv8JdSw_nJUi4ygj';
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        // Funguo za localStorage (hakikisha zinalingana na index.html yako)
-        const STORAGE_VOTERS_KEY = 'saut_hrc_voters_2026_v2';
-        const STORAGE_TALLY_KEY = 'saut_hrc_tally_2026_v2';
-        const STORAGE_CLOSED_KEY = 'saut_hrc_closed_2026_v2';
+        const ADMIN_PASS = 'SHRC@2026/27';
+        const SESSION_KEY = 'salso_admin_auth_2026';
 
         const POSITIONS = [
             {
@@ -159,49 +157,20 @@
                     { id: 'ch_ndarahwa', name: 'Ndarahwa Ndimila Mkula' }
                 ]
             },
-            {
-                id: 'vice_chairperson',
-                title: 'Vice Chairperson',
-                candidates: [{ id: 'vc_rose', name: 'Rose Mtani' }]
-            },
-            {
-                id: 'secretary_general',
-                title: 'Secretary General',
-                candidates: [{ id: 'sg_angelina', name: 'Angelina Patrick' }]
-            },
-            {
-                id: 'deputy_secretary_general',
-                title: 'Deputy Secretary General',
-                candidates: [{ id: 'dsg_dickson', name: 'Dickson Ntoloki' }]
-            },
-            {
-                id: 'treasurer',
-                title: 'Treasurer',
-                candidates: [{ id: 'tr_lissa', name: 'Lissa Agustino Maziku' }]
-            },
-            {
-                id: 'deputy_treasurer',
-                title: 'Deputy Treasurer',
-                candidates: [{ id: 'dtr_catharina', name: 'Catharina Ackley Mwenda' }]
-            },
-            {
-                id: 'communications_coordinator',
-                title: 'Coordinator for Communications and Mobilization',
-                candidates: [{ id: 'cm_gitui', name: 'Gitui Mabenga' }]
-            }
+            { id: 'vice_chairperson', title: 'Vice Chairperson', candidates: [{ id: 'vc_rose', name: 'Rose Mtani' }] },
+            { id: 'secretary_general', title: 'Secretary General', candidates: [{ id: 'sg_angelina', name: 'Angelina Patrick' }] },
+            { id: 'deputy_secretary_general', title: 'Deputy Secretary General', candidates: [{ id: 'dsg_dickson', name: 'Dickson Ntoloki' }] },
+            { id: 'treasurer', title: 'Treasurer', candidates: [{ id: 'tr_lissa', name: 'Lissa Agustino Maziku' }] },
+            { id: 'deputy_treasurer', title: 'Deputy Treasurer', candidates: [{ id: 'dtr_catharina', name: 'Catharina Ackley Mwenda' }] },
+            { id: 'communications_coordinator', title: 'Coordinator for Communications and Mobilization', candidates: [{ id: 'cm_gitui', name: 'Gitui Mabenga' }] }
         ];
 
-        async function sha256(text) {
-            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
+        let stateCache = { isClosed: false, voters: [], tally: {} };
 
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
+        document.getElementById('login-form').addEventListener('submit', (e) => {
             e.preventDefault();
             const pass = document.getElementById('admin-pass').value;
-            const hash = await sha256(pass);
-            // Ruhusu aidha hash iliyowekwa au nenosiri la moja kwa moja kwa urahisi wa jaribio la kwanza
-            if (hash === ADMIN_PASS_HASH || pass === 'SHRC@2026/27') {
+            if (pass === ADMIN_PASS) {
                 sessionStorage.setItem(SESSION_KEY, 'true');
                 showDashboard();
             } else {
@@ -212,7 +181,7 @@
         function showDashboard() {
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('admin-app').classList.remove('hidden');
-            renderAll();
+            refreshFromSupabase();
         }
 
         function logout() {
@@ -220,49 +189,73 @@
             location.reload();
         }
 
-        function getVoters() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_VOTERS_KEY)) || []; } catch { return []; }
+        function showAdminAlert(type, message) {
+            const box = document.getElementById('admin-alert');
+            box.className = `rounded-xl p-4 text-sm font-semibold border ${
+                type === 'error'
+                    ? 'bg-red-50 border-red-200 text-red-800'
+                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+            }`;
+            box.textContent = message;
+            box.classList.remove('hidden');
         }
 
-        function getTally() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_TALLY_KEY)) || {}; } catch { return {}; }
+        async function refreshFromSupabase() {
+            try {
+                const [{ data: settings }, { data: voters }, { data: votes }] = await Promise.all([
+                    sb.from('election_settings').select('is_closed').eq('id', 1).single(),
+                    sb.from('voters').select('reg_no, full_name, created_at').order('created_at', { ascending: true }),
+                    sb.from('votes').select('candidate_id')
+                ]);
+
+                const tally = {};
+                (votes || []).forEach(v => {
+                    tally[v.candidate_id] = (tally[v.candidate_id] || 0) + 1;
+                });
+
+                stateCache = {
+                    isClosed: Boolean(settings?.is_closed),
+                    voters: voters || [],
+                    tally
+                };
+                renderAll();
+            } catch (err) {
+                showAdminAlert('error', 'Imeshindwa kusoma data kutoka Supabase: ' + err.message);
+            }
         }
 
-        function isClosed() {
-            return localStorage.getItem(STORAGE_CLOSED_KEY) === 'true';
+        async function toggleElection() {
+            try {
+                const next = !stateCache.isClosed;
+                const { error } = await sb.from('election_settings').update({ is_closed: next, updated_at: new Date().toISOString() }).eq('id', 1);
+                if (error) throw error;
+                await refreshFromSupabase();
+                showAdminAlert('success', next ? 'Uchaguzi umefungwa kwenye Supabase.' : 'Uchaguzi umefunguliwa upya kwenye Supabase.');
+            } catch (err) {
+                showAdminAlert('error', 'Imeshindwa kubadili hali ya uchaguzi: ' + err.message);
+            }
         }
 
-        function toggleElection() {
-            const next = !isClosed();
-            localStorage.setItem(STORAGE_CLOSED_KEY, String(next));
-            renderAll();
-        }
-
-        function resetElectionData() {
-            if (!confirm('Una uhakika unataka kufuta kura zote na orodha ya wapiga kura?')) return;
-            localStorage.removeItem(STORAGE_VOTERS_KEY);
-            localStorage.removeItem(STORAGE_TALLY_KEY);
-            localStorage.setItem(STORAGE_CLOSED_KEY, 'false');
-            renderAll();
+        async function resetElectionData() {
+            if (!confirm('Una uhakika unataka kufuta kura zote na orodha ya wapiga kura kwenye Supabase?')) return;
+            try {
+                await sb.from('votes').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                await sb.from('voters').delete().neq('id', '00000000-0000-0000-0000-000000000000');
+                await sb.from('election_settings').update({ is_closed: false, updated_at: new Date().toISOString() }).eq('id', 1);
+                await refreshFromSupabase();
+                showAdminAlert('success', 'Data zote za uchaguzi zimefutwa kwenye Supabase.');
+            } catch (err) {
+                showAdminAlert('error', 'Imeshindwa kufuta data: ' + err.message);
+            }
         }
 
         function exportCSV() {
-            const voters = getVoters();
-            const tally = getTally();
             const rows = [
-                ['Section', 'Position / Field', 'Candidate / RegNo', 'Votes / Name', 'Timestamp'],
-                ...POSITIONS.flatMap(pos =>
-                    pos.candidates.map(c => ['TALLY', pos.title, c.name, tally[c.id] || 0, ''])
-                ),
-                ...voters.map((v, i) => [
-                    'VOTER',
-                    `#${i + 1}`,
-                    typeof v === 'string' ? v : (v.regNo || ''),
-                    typeof v === 'string' ? '' : (v.fullName || ''),
-                    typeof v === 'string' ? '' : (v.timestamp || '')
-                ])
+                ['Section', 'Position / Index', 'Candidate / RegNo', 'Votes / Name', 'Timestamp'],
+                ...POSITIONS.flatMap(pos => pos.candidates.map(c => ['TALLY', pos.title, c.name, stateCache.tally[c.id] || 0, ''])),
+                ...stateCache.voters.map((v, i) => ['VOTER', `#${i + 1}`, v.reg_no, v.full_name, v.created_at])
             ];
-            const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const csv = rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -273,17 +266,15 @@
         }
 
         function renderAll() {
-            const voters = getVoters();
-            const tally = getTally();
-            const closed = isClosed();
+            const { voters, tally, isClosed } = stateCache;
             const totalVotes = Object.values(tally).reduce((acc, n) => acc + (Number(n) || 0), 0);
 
             document.getElementById('kpi-voters').textContent = voters.length;
             document.getElementById('kpi-votes').textContent = totalVotes;
-            document.getElementById('kpi-status').textContent = closed ? 'Imefungwa' : 'Inaendelea';
-            document.getElementById('kpi-status').className = `text-xl font-extrabold mt-2 ${closed ? 'text-red-600' : 'text-emerald-700'}`;
-            document.getElementById('election-status-label').textContent = `Hali: ${closed ? 'Uchaguzi Umefungwa' : 'Uchaguzi Unaendelea'}`;
-            document.getElementById('btn-toggle-election').textContent = closed ? 'Fungua Uchaguzi' : 'Funga Uchaguzi';
+            document.getElementById('kpi-status').textContent = isClosed ? 'Imefungwa' : 'Inaendelea';
+            document.getElementById('kpi-status').className = `text-xl font-extrabold mt-2 ${isClosed ? 'text-red-600' : 'text-emerald-700'}`;
+            document.getElementById('election-status-label').textContent = `Hali: ${isClosed ? 'Uchaguzi Umefungwa' : 'Uchaguzi Unaendelea'}`;
+            document.getElementById('btn-toggle-election').textContent = isClosed ? 'Fungua Uchaguzi' : 'Funga Uchaguzi';
 
             document.getElementById('tally-grid').innerHTML = POSITIONS.map(pos => `
                 <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
@@ -304,21 +295,21 @@
 
         function renderAuditTable() {
             const query = (document.getElementById('search-voter').value || '').trim().toLowerCase();
-            const voters = getVoters()
-                .map((v, idx) => ({
-                    idx: idx + 1,
-                    regNo: typeof v === 'string' ? v : (v.regNo || ''),
-                    fullName: typeof v === 'string' ? '-' : (v.fullName || '-'),
-                    timestamp: typeof v === 'string' ? '-' : (v.timestamp ? new Date(v.timestamp).toLocaleString('sw-TZ') : '-')
+            const rows = stateCache.voters
+                .map((v, i) => ({
+                    idx: i + 1,
+                    regNo: v.reg_no || '',
+                    fullName: v.full_name || '-',
+                    timestamp: v.created_at ? new Date(v.created_at).toLocaleString('sw-TZ') : '-'
                 }))
                 .filter(v => !query || v.regNo.toLowerCase().includes(query) || v.fullName.toLowerCase().includes(query));
 
             const tbody = document.getElementById('audit-tbody');
-            if (!voters.length) {
+            if (!rows.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Hakuna rekodi zilizopatikana.</td></tr>`;
                 return;
             }
-            tbody.innerHTML = voters.map(v => `
+            tbody.innerHTML = rows.map(v => `
                 <tr>
                     <td class="py-3 px-4 text-slate-500">${v.idx}</td>
                     <td class="py-3 px-4 font-bold text-sautBlue">${v.regNo}</td>

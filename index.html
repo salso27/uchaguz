@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uchaguzi Mkuu - SAUT Human Rights Club (SALSO 2026/2027)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sautBlue: {
+                            DEFAULT: '#0a2540',
+                            light: '#163d66',
+                            dark: '#051526',
+                        },
+                        sautGold: {
+                            DEFAULT: '#d4af37',
+                            light: '#f3d46a',
+                            dark: '#aa8922',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .progress-bar-fill {
+            transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .candidate-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .candidate-card.selected {
+            border-color: #d4af37;
+            background-color: #fefce8;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.22);
+        }
+        .candidate-card.selected .radio-indicator {
+            border-color: #0a2540;
+            background-color: #0a2540;
+        }
+        .candidate-card.selected .radio-indicator::after {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            background-color: #d4af37;
+        }
+        .yn-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .yn-btn.selected-yes {
+            background-color: #065f46;
+            border-color: #065f46;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
+        }
+        .yn-btn.selected-no {
+            background-color: #991b1b;
+            border-color: #991b1b;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(153, 27, 27, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- SLIM EXECUTIVE TOP NAVIGATION BAR -->
+    <header class="bg-sautBlue text-white shadow-md sticky top-0 z-40 border-b-2 border-sautGold">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Branding -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-white/10 border border-sautGold flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-sautGold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-7 5m7-5l7 5M5 8l-2 7h4l-2-7zm14 0l-2 7h4l-2-7zM4 21h16" />
+                    </svg>
+                </div>
+                <div class="truncate">
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-wide leading-tight truncate">
+                        SALSO &bull; SAUT Human Rights Club
+                    </h1>
+                    <p class="text-[11px] text-sautGold font-medium leading-tight">Uchaguzi Mkuu 2026/2027</p>
+                </div>
+            </div>
+
+            <!-- Center/Right Navigation & Status -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                <!-- Tab Switcher (Desktop inline) -->
+                <nav class="hidden md:flex bg-sautBlue-dark/70 p-1 rounded-lg border border-white/15" aria-label="Urambazaji">
+                    <button id="nav-tab-vote" onclick="switchTab('vote')" class="px-4 py-1.5 rounded-md text-xs font-bold transition-all bg-sautGold text-sautBlue-dark shadow">
+                        Piga Kura
+                    </button>
+                    <button id="nav-tab-results" onclick="switchTab('results')" class="px-4 py-1.5 rounded-md text-xs font-bold transition-all text-white/80 hover:text-white">
+                        Matokeo &amp; Uchambuzi
+                    </button>
+                </nav>
+
+                <!-- Live Status Badge -->
+                <div class="flex items-center gap-1.5 bg-sautBlue-dark/70 border border-white/15 px-3 py-1.5 rounded-full">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="status-text" class="text-[11px] sm:text-xs font-bold tracking-wide text-white whitespace-nowrap">Uchaguzi Unaendelea</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Tab Switcher Bar -->
+        <div class="md:hidden bg-sautBlue-dark/90 border-t border-white/10 px-4 py-2 flex gap-2">
+            <button id="mob-tab-vote" onclick="switchTab('vote')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-sautGold text-sautBlue-dark shadow">
+                Piga Kura
+            </button>
+            <button id="mob-tab-results" onclick="switchTab('results')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all text-white/80 hover:bg-white/10">
+                Matokeo &amp; Uchambuzi
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- ALERT / NOTIFICATION BOX -->
+        <div id="alert-box" class="hidden rounded-xl p-4 border flex items-start gap-3 transition-all shadow-sm" role="alert">
+            <div id="alert-icon" class="flex-shrink-0 mt-0.5"></div>
+            <div class="flex-grow text-sm font-medium" id="alert-message"></div>
+            <button onclick="hideAlert()" class="text-current opacity-70 hover:opacity-100 p-1" aria-label="Funga ujumbe">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- OFFICIAL WINNERS BANNER (Shown when election is closed) -->
+        <section id="winners-section" class="hidden bg-gradient-to-br from-sautBlue to-sautBlue-dark rounded-2xl shadow-xl border-2 border-sautGold p-6 text-white">
+            <div class="text-center max-w-2xl mx-auto mb-6">
+                <div class="w-12 h-12 rounded-full bg-sautGold/20 border-2 border-sautGold flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6 text-sautGold" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+                    </svg>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-sautGold tracking-wide">MATOKEO RASMI &amp; WASHINDI</h2>
+                <p class="text-xs sm:text-sm text-white/80 mt-1">Uchaguzi Mkuu wa SALSO &bull; SAUT Human Rights Club 2026/2027 umefungwa rasmi.</p>
+            </div>
+            <div id="winners-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 1: PIGA KURA (TWO-COLUMN LAYOUT)           -->
+        <!-- ============================================== -->
+        <section id="section-vote" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- LEFT STICKY SIDEBAR: VOTER VERIFICATION & PROGRESS -->
+            <aside class="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-sautBlue text-white px-5 py-3.5 border-b-2 border-sautGold">
+                        <h2 class="text-sm font-extrabold uppercase tracking-wider">Uthibitisho wa Mpiga Kura</h2>
+                        <p class="text-[11px] text-white/75 mt-0.5">Jaza taarifa zako kabla ya kuwasilisha kura</p>
+                    </div>
+                    <div class="p-5 space-y-4">
+                        <div>
+                            <label for="reg-number" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                Namba ya Usajili (Reg No) <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="reg-number"
+                                placeholder="Mfano: BLAW/2025/001"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sautBlue focus:ring-2 focus:ring-sautBlue/20 outline-none uppercase text-sm font-medium tracking-wide transition disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                autocomplete="off"
+                            >
+                        </div>
+                        <div>
+                            <label for="full-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                                Majina Matatu Kamili <span class="text-red-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                id="full-name"
+                                placeholder="Mfano: Juma Hamisi Mwanga"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-sautBlue focus:ring-2 focus:ring-sautBlue/20 outline-none text-sm font-medium transition disabled:bg-slate-100 disabled:cursor-not-allowed"
+                                autocomplete="off"
+                            >
+                        </div>
+                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                            Kila namba ya usajili inaruhusiwa kupiga kura <strong>mara moja</strong> pekee.
+                        </p>
+
+                        <!-- VOTING PROGRESS TRACKER -->
+                        <div class="pt-4 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-xs font-bold mb-2">
+                                <span class="text-sautBlue uppercase tracking-wide">Maendeleo ya Kura</span>
+                                <span id="progress-count" class="text-sautGold-dark">0 / 7</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+                                <div id="progress-bar-sidebar" class="progress-bar-fill h-full bg-sautGold rounded-full" style="width: 0%"></div>
+                            </div>
+                            <ul id="progress-tracker-list" class="space-y-1.5 text-xs"></ul>
+                        </div>
+
+                        <!-- SUBMIT BUTTON -->
+                        <button
+                            id="btn-submit-vote"
+                            onclick="handleVoteAttempt()"
+                            class="w-full py-3 rounded-xl bg-sautBlue hover:bg-sautBlue-light disabled:bg-slate-400 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                        >
+                            <svg class="w-4 h-4 text-sautGold" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            Wasilisha Kura Yangu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Notice Card -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 leading-relaxed">
+                    <p class="font-bold mb-1">Taarifa Muhimu:</p>
+                    <p>Nafasi ya <strong>Chairperson</strong> ina wagombea 4 (chagua 1). Nafasi nyingine 6 zina mgombea 1 kila moja (piga kura ya <strong>Ndiyo</strong> au <strong>Hapana</strong>).</p>
+                </div>
+            </aside>
+
+            <!-- RIGHT MAIN AREA: POSITIONS & CANDIDATES -->
+            <div class="lg:col-span-8 space-y-5">
+                <div id="positions-container" class="space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: MATOKEO & UCHAMBUZI                     -->
+        <!-- ============================================== -->
+        <section id="section-results" class="hidden space-y-6">
+
+            <!-- Compact Admin & Summary Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-sautGold">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-sautBlue">Matokeo &amp; Uchambuzi wa Moja kwa Moja</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Takwimu za kura kwa nafasi zote 7 za uongozi (SALSO 2026/2027).</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <div class="bg-sautBlue/5 border border-sautBlue/15 rounded-xl px-4 py-1.5 text-center">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Jumla ya Kura</p>
+                        <p id="total-votes-display" class="text-xl font-extrabold text-sautBlue leading-tight">0</p>
+                    </div>
+                    <button
+                        id="btn-close-election"
+                        onclick="openCloseElectionModal()"
+                        class="px-4 py-2.5 rounded-xl bg-sautGold hover:bg-sautGold-light text-sautBlue-dark text-xs sm:text-sm font-extrabold shadow transition flex items-center gap-1.5"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                        </svg>
+                        Funga Uchaguzi &amp; Tangaza Washindi
+                    </button>
+                    <button
+                        onclick="openResetModal()"
+                        class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-red-600 hover:text-white text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5"
+                        title="Futa Data ya Jaribio"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Analysis Summary Cards -->
+            <div id="dashboard-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <!-- Detailed Bar Charts for All 7 Positions -->
+            <div class="pt-2">
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-sautBlue mb-3">Grafu za Kina kwa Kila Nafasi</h3>
+                <div id="results-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER WITH OFFICIAL CONTACTS -->
+    <footer class="bg-sautBlue-dark text-white/75 py-6 text-center text-xs mt-12 border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-4 space-y-1.5">
+            <p class="font-bold text-white text-sm">SAUT Law Society Government 2026/2027 &bull; SAUT Human Rights Club</p>
+            <p>St. Augustine University of Tanzania, School of Law &bull; P.O. Box 307, Mwanza</p>
+            <p class="text-sautGold font-medium">+255 686391418 &bull; salsogoverment@gmail.com</p>
+        </div>
+    </footer>
+
+    <!-- ============================================== -->
+    <!-- MODAL: CONFIRMATION SUMMARY                    -->
+    <!-- ============================================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="bg-sautBlue text-white px-6 py-4 flex-shrink-0">
+                <h3 class="text-lg font-bold">Thibitisha Kura Yako</h3>
+                <p class="text-xs text-sautGold mt-0.5">Kura ikishawasilishwa haiwezi kubadilishwa.</p>
+            </div>
+            <div class="p-6 space-y-4 overflow-y-auto">
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2">
+                    <div>
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">Jina Kamili la Mpiga Kura</p>
+                        <p id="modal-full-name" class="text-sm font-bold text-slate-900"></p>
+                    </div>
+                    <div class="border-t border-slate-200 pt-2">
+                        <p class="text-[10px] text-slate-500 font-bold uppercase">Namba ya Usajili</p>
+                        <p id="modal-reg-no" class="text-sm font-bold text-sautBlue tracking-wide"></p>
+                    </div>
+                </div>
+                <div id="modal-summary-list" class="space-y-2 text-sm"></div>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex items-center justify-end gap-3 border-t border-slate-200 flex-shrink-0">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 transition">
+                    Rudi &amp; Badili
+                </button>
+                <button onclick="commitVote()" class="px-5 py-2 rounded-xl text-sm font-bold bg-sautBlue hover:bg-sautBlue-light text-white shadow transition">
+                    Ndiyo, Wasilisha
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: CLOSE ELECTION CONFIRMATION             -->
+    <!-- ============================================== -->
+    <div id="close-election-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+            <div class="p-6 text-center">
+                <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Funga Uchaguzi Sasa?</h3>
+                <p class="text-sm text-slate-600">Ukifunga uchaguzi, hakuna kura mpya itakayoruhusiwa na mfumo utatangaza rasmi washindi na hali ya kupitishwa kwa wagombea.</p>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex items-center justify-center gap-3 border-t border-slate-200">
+                <button onclick="closeCloseElectionModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 transition">
+                    Ghairi
+                </button>
+                <button onclick="confirmCloseElection()" class="px-5 py-2 rounded-xl text-sm font-bold bg-sautBlue hover:bg-sautBlue-light text-white shadow transition">
+                    Ndiyo, Funga &amp; Tangaza
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- MODAL: RESET CONFIRMATION                      -->
+    <!-- ============================================== -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden">
+            <div class="p-6 text-center">
+                <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 mb-2">Futa Data ya Jaribio?</h3>
+                <p class="text-sm text-slate-600">Hatua hii itafuta kura zote, kufungua upya uchaguzi, na kufuta orodha ya wapiga kura kwenye kivinjari hiki.</p>
+            </div>
+            <div class="bg-slate-50 px-6 py-4 flex items-center justify-center gap-3 border-t border-slate-200">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200 transition">
+                    Ghairi
+                </button>
+                <button onclick="confirmResetDemo()" class="px-5 py-2 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow transition">
+                    Futa Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION SCRIPT -->
+    <script>
+        /**
+         * Official Positions & Candidates from SALSO Human Rights Club Publication (December 2026)
+         */
+        const POSITIONS = [
+            {
+                id: 'chairperson',
+                type: 'multi',
+                title: 'Chairperson (Mwenyekiti)',
+                shortTitle: 'Chairperson',
+                subtitle: 'Chagua mgombea 1 kati ya 4',
+                candidates: [
+                    { id: 'ch_1', name: 'Kennedy Venancy', initials: 'KV', color: 'bg-blue-700' },
+                    { id: 'ch_2', name: 'Suleiman Iddy', initials: 'SI', color: 'bg-emerald-700' },
+                    { id: 'ch_3', name: 'Japheth Manyama', initials: 'JM', color: 'bg-indigo-700' },
+                    { id: 'ch_4', name: 'Ndarahwa Ndimila Mkula', initials: 'NM', color: 'bg-slate-700' }
+                ]
+            },
+            {
+                id: 'vice_chairperson',
+                type: 'yesno',
+                title: 'Vice Chairperson (Makamu Mwenyekiti)',
+                shortTitle: 'Vice Chairperson',
+                subtitle: 'Mgombea 1 — Piga kura ya Ndiyo (Kubali) au Hapana (Kataa)',
+                candidate: { id: 'vc_1', name: 'Rose Mtani', initials: 'RM', color: 'bg-rose-700' }
+            },
+            {
+                id: 'secretary_general',
+                type: 'yesno',
+                title: 'Secretary General (Katibu Mkuu)',
+                shortTitle: 'Secretary General',
+                subtitle: 'Mgombea 1 — Piga kura ya Ndiyo (Kubali) au Hapana (Kataa)',
+                candidate: { id: 'sg_1', name: 'Angelina Patrick', initials: 'AP', color: 'bg-amber-700' }
+            },
+            {
+                id: 'deputy_secretary_general',
+                type: 'yesno',
+                title: 'Deputy Secretary General (Naibu Katibu Mkuu)',
+                shortTitle: 'Deputy Sec. General',
+                subtitle: 'Mgombea 1 — Piga kura ya Ndiyo (Kubali) au Hapana (Kataa)',
+                candidate: { id: 'dsg_1', name: 'Dickson Ntoloki', initials: 'DN', color: 'bg-cyan-700' }
+            },
+            {
+                id: 'treasurer',
+                type: 'yesno',
+                title: 'Treasurer (Mweka Hazina)',
+                shortTitle: 'Treasurer',
+                subtitle: 'Mgombea 1 — Piga kura ya Ndiyo (Kubali) au Hapana (Kataa)',
+                candidate: { id: 'tr_1', name: 'Lissa Agustino Maziku', initials: 'LM', color: 'bg-teal-700' }
+            },
+            {
+                id: 'deputy_treasurer',
+                type: 'yesno',
+                title: 'Deputy Treasurer (Naibu Mweka Hazina)',
+                shortTitle: 'Deputy Treasurer',
+                subtitle: 'Mgombea 1 — Piga kura ya Ndiyo (Kubali) au Hapana (Kataa)',
+                candidate: { id: 'dtr_1', name: 'Catharina Ackley Mwenda', initials: 'CM', color: 'bg-purple-700' }
+            },
+            {
+                id: 'coordinator_comm',
+                type: 'yesno',
+                title: 'Coordinator for Communications and Mobilization (Mratibu wa Mawasiliano na Uhamasishaji)',
+                shortTitle: 'Communications & Mob.',
+                subtitle: 'Mgombea 1 — Piga kura ya Ndiyo (Kubali) au Hapana (Kataa)',
+                candidate: { id: 'cc_1', name: 'Gitui Mabenga', initials: 'GM', color: 'bg-orange-700' }
+            }
+        ];
+
+        // LocalStorage Keys (versioned for SALSO 2026/2027 redesign)
+        const STORAGE_VOTERS_KEY = 'salso_hrc_voters_2026_27';
+        const STORAGE_TALLY_KEY = 'salso_hrc_tally_2026_27';
+        const STORAGE_CLOSED_KEY = 'salso_hrc_closed_2026_27';
+
+        // Current selections state
+        // For multi: { [posId]: candidateId }
+        // For yesno: { [posId]: 'yes' | 'no' }
+        let selectedVotes = {};
+
+        function initStorage() {
+            if (!localStorage.getItem(STORAGE_VOTERS_KEY)) {
+                localStorage.setItem(STORAGE_VOTERS_KEY, JSON.stringify([]));
+            }
+            if (!localStorage.getItem(STORAGE_TALLY_KEY)) {
+                const initialTally = {};
+                POSITIONS.forEach(pos => {
+                    if (pos.type === 'multi') {
+                        pos.candidates.forEach(c => { initialTally[c.id] = 0; });
+                    } else {
+                        initialTally[pos.candidate.id] = { yes: 0, no: 0 };
+                    }
+                });
+                localStorage.setItem(STORAGE_TALLY_KEY, JSON.stringify(initialTally));
+            }
+            if (!localStorage.getItem(STORAGE_CLOSED_KEY)) {
+                localStorage.setItem(STORAGE_CLOSED_KEY, 'false');
+            }
+        }
+
+        function getVoters() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_VOTERS_KEY)) || []; }
+            catch (e) { return []; }
+        }
+
+        function getTally() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_TALLY_KEY)) || {}; }
+            catch (e) { return {}; }
+        }
+
+        function isElectionClosed() {
+            return localStorage.getItem(STORAGE_CLOSED_KEY) === 'true';
+        }
+
+        function getMultiLeaders(pos, tally) {
+            let maxVotes = 0;
+            pos.candidates.forEach(c => {
+                const count = tally[c.id] || 0;
+                if (count > maxVotes) maxVotes = count;
+            });
+            if (maxVotes === 0) return { leaders: [], maxVotes: 0 };
+            const leaders = pos.candidates.filter(c => (tally[c.id] || 0) === maxVotes);
+            return { leaders, maxVotes };
+        }
+
+        function syncElectionStateUI() {
+            const closed = isElectionClosed();
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const closeBtn = document.getElementById('btn-close-election');
+            const winnersSection = document.getElementById('winners-section');
+            const regInput = document.getElementById('reg-number');
+            const nameInput = document.getElementById('full-name');
+            const submitBtn = document.getElementById('btn-submit-vote');
+
+            if (closed) {
+                dot.className = 'w-2 h-2 rounded-full bg-red-500';
+                text.textContent = 'Uchaguzi Umefungwa';
+                closeBtn.classList.add('hidden');
+                winnersSection.classList.remove('hidden');
+                regInput.disabled = true;
+                nameInput.disabled = true;
+                submitBtn.disabled = true;
+                renderWinnersSection();
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                text.textContent = 'Uchaguzi Unaendelea';
+                closeBtn.classList.remove('hidden');
+                winnersSection.classList.add('hidden');
+                regInput.disabled = false;
+                nameInput.disabled = false;
+                submitBtn.disabled = false;
+            }
+
+            renderProgressTracker();
+            renderVotingUI();
+            renderResultsUI();
+        }
+
+        /**
+         * Update Left Sidebar Progress Tracker
+         */
+        function renderProgressTracker() {
+            const completed = POSITIONS.filter(p => Boolean(selectedVotes[p.id])).length;
+            const total = POSITIONS.length;
+            const pct = Math.round((completed / total) * 100);
+
+            document.getElementById('progress-count').textContent = `${completed} / ${total}`;
+            document.getElementById('progress-bar-sidebar').style.width = `${pct}%`;
+
+            const list = document.getElementById('progress-tracker-list');
+            list.innerHTML = POSITIONS.map(pos => {
+                const done = Boolean(selectedVotes[pos.id]);
+                return `
+                    <li class="flex items-center justify-between gap-2">
+                        <a href="#pos-${pos.id}" class="truncate hover:underline ${done ? 'text-slate-800 font-semibold' : 'text-slate-500'}">
+                            ${pos.shortTitle}
+                        </a>
+                        ${done
+                            ? `<span class="text-emerald-600 font-extrabold flex-shrink-0" title="Imekamilika">&#10003;</span>`
+                            : `<span class="w-2 h-2 rounded-full bg-slate-200 flex-shrink-0"></span>`
+                        }
+                    </li>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Render Voting Positions & Candidates
+         */
+        function renderVotingUI() {
+            const container = document.getElementById('positions-container');
+            const closed = isElectionClosed();
+            container.innerHTML = '';
+
+            POSITIONS.forEach((pos, idx) => {
+                const isDone = Boolean(selectedVotes[pos.id]);
+                let bodyHTML = '';
+
+                if (pos.type === 'multi') {
+                    const cards = pos.candidates.map(c => {
+                        const isSelected = selectedVotes[pos.id] === c.id;
+                        const disabledStyle = closed ? 'opacity-60 pointer-events-none' : 'cursor-pointer hover:border-sautGold/70 hover:shadow-md';
+                        return `
+                            <div
+                                onclick="selectCandidate('${pos.id}', '${c.id}')"
+                                class="candidate-card bg-slate-50/50 rounded-xl border-2 p-4 flex items-center justify-between gap-3 ${disabledStyle} ${isSelected ? 'selected' : 'border-slate-200'}"
+                                role="radio"
+                                aria-checked="${isSelected}"
+                                tabindex="0"
+                            >
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-11 h-11 rounded-full ${c.color} text-white font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-sm">
+                                        ${c.initials}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug truncate">${c.name}</h3>
+                                        <p class="text-[11px] font-medium ${isSelected ? 'text-sautBlue' : 'text-slate-500'}">
+                                            ${isSelected ? '&#10003; Umemchagua' : 'Bonyeza kuchagua'}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="radio-indicator w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center flex-shrink-0 transition-colors"></div>
+                            </div>
+                        `;
+                    }).join('');
+                    bodyHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${cards}</div>`;
+                } else {
+                    const c = pos.candidate;
+                    const choice = selectedVotes[pos.id]; // 'yes' | 'no' | undefined
+                    const disabledClass = closed ? 'opacity-60 pointer-events-none' : '';
+                    bodyHTML = `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/60 border border-slate-200 rounded-xl p-4">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-full ${c.color} text-white font-bold text-sm flex items-center justify-center flex-shrink-0 shadow-sm">
+                                    ${c.initials}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug truncate">${c.name}</h3>
+                                    <p class="text-[11px] text-slate-500 font-medium">Mgombea Pekee</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2.5 flex-shrink-0 ${disabledClass}">
+                                <button
+                                    type="button"
+                                    onclick="selectYesNo('${pos.id}', 'yes')"
+                                    class="yn-btn flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 ${choice === 'yes' ? 'selected-yes' : 'border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50'}"
+                                >
+                                    &#10003; Ndiyo (Kubali)
+                                </button>
+                                <button
+                                    type="button"
+                                    onclick="selectYesNo('${pos.id}', 'no')"
+                                    class="yn-btn flex-1 sm:flex-none px-4 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 ${choice === 'no' ? 'selected-no' : 'border-red-200 bg-white text-red-800 hover:bg-red-50'}"
+                                >
+                                    &#10005; Hapana (Kataa)
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const sectionHTML = `
+                    <article id="pos-${pos.id}" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 scroll-mt-24">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div class="flex items-start gap-2.5">
+                                <span class="w-6 h-6 rounded-full bg-sautBlue text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">${idx + 1}</span>
+                                <div>
+                                    <h2 class="text-sm sm:text-base font-extrabold text-sautBlue leading-snug">${pos.title}</h2>
+                                    <p class="text-xs text-slate-500">${pos.subtitle}</p>
+                                </div>
+                            </div>
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full w-fit flex-shrink-0 ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                                ${isDone ? 'Imechaguliwa' : 'Bado'}
+                            </span>
+                        </div>
+                        ${bodyHTML}
+                    </article>
+                `;
+                container.insertAdjacentHTML('beforeend', sectionHTML);
+            });
+        }
+
+        function selectCandidate(positionId, candidateId) {
+            if (isElectionClosed()) return;
+            selectedVotes[positionId] = candidateId;
+            hideAlert();
+            renderProgressTracker();
+            renderVotingUI();
+        }
+
+        function selectYesNo(positionId, decision) {
+            if (isElectionClosed()) return;
+            selectedVotes[positionId] = decision;
+            hideAlert();
+            renderProgressTracker();
+            renderVotingUI();
+        }
+
+        function handleVoteAttempt() {
+            if (isElectionClosed()) {
+                showAlert('error', 'Uchaguzi umefungwa rasmi. Huwezi kupiga kura tena.');
+                return;
+            }
+
+            const regInput = document.getElementById('reg-number');
+            const nameInput = document.getElementById('full-name');
+            const regNo = regInput.value.trim().toUpperCase();
+            const fullName = nameInput.value.trim().replace(/\s+/g, ' ');
+
+            if (!regNo || regNo.length < 4) {
+                showAlert('error', 'Tafadhali weka Namba yako sahihi ya Usajili (mfano: BLAW/2025/001).');
+                regInput.focus();
+                return;
+            }
+
+            const nameParts = fullName.split(' ').filter(Boolean);
+            if (nameParts.length < 3) {
+                showAlert('error', 'Tafadhali weka Majina yako Matatu kamili (mfano: Juma Hamisi Mwanga).');
+                nameInput.focus();
+                return;
+            }
+
+            const voters = getVoters();
+            if (voters.some(v => (typeof v === 'string' ? v : v.regNo) === regNo)) {
+                showAlert('error', `Namba ya usajili (${regNo}) imeshapiga kura! Kila mwanafunzi anapiga kura mara moja tu.`);
+                regInput.focus();
+                return;
+            }
+
+            for (const pos of POSITIONS) {
+                if (!selectedVotes[pos.id]) {
+                    showAlert('error', `Tafadhali kamilisha kura yako kwa nafasi ya ${pos.title}.`);
+                    document.getElementById(`pos-${pos.id}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
+            document.getElementById('modal-full-name').textContent = fullName;
+            document.getElementById('modal-reg-no').textContent = regNo;
+            const summaryList = document.getElementById('modal-summary-list');
+            summaryList.innerHTML = POSITIONS.map(pos => {
+                let valueHTML = '';
+                if (pos.type === 'multi') {
+                    const chosen = pos.candidates.find(c => c.id === selectedVotes[pos.id]);
+                    valueHTML = `<span class="font-bold text-slate-900 text-right">${chosen.name}</span>`;
+                } else {
+                    const decision = selectedVotes[pos.id];
+                    const badge = decision === 'yes'
+                        ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Ndiyo (Kubali)</span>`
+                        : `<span class="text-xs font-bold px-2 py-0.5 rounded bg-red-100 text-red-800">Hapana (Kataa)</span>`;
+                    valueHTML = `<div class="text-right"><span class="block text-xs font-semibold text-slate-700">${pos.candidate.name}</span>${badge}</div>`;
+                }
+                return `
+                    <div class="flex justify-between items-center gap-3 border-b border-slate-100 pb-2">
+                        <span class="text-slate-500 text-xs font-medium">${pos.shortTitle}</span>
+                        ${valueHTML}
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function commitVote() {
+            const regNo = document.getElementById('reg-number').value.trim().toUpperCase();
+            const fullName = document.getElementById('full-name').value.trim().replace(/\s+/g, ' ');
+            const voters = getVoters();
+            const tally = getTally();
+
+            if (voters.some(v => (typeof v === 'string' ? v : v.regNo) === regNo)) {
+                closeConfirmModal();
+                showAlert('error', 'Namba hii ya usajili imeshapiga kura!');
+                return;
+            }
+
+            voters.push({ regNo, fullName, timestamp: new Date().toISOString() });
+            localStorage.setItem(STORAGE_VOTERS_KEY, JSON.stringify(voters));
+
+            POSITIONS.forEach(pos => {
+                const choice = selectedVotes[pos.id];
+                if (pos.type === 'multi') {
+                    tally[choice] = (tally[choice] || 0) + 1;
+                } else {
+                    if (!tally[pos.candidate.id]) tally[pos.candidate.id] = { yes: 0, no: 0 };
+                    tally[pos.candidate.id][choice] = (tally[pos.candidate.id][choice] || 0) + 1;
+                }
+            });
+            localStorage.setItem(STORAGE_TALLY_KEY, JSON.stringify(tally));
+
+            selectedVotes = {};
+            document.getElementById('reg-number').value = '';
+            document.getElementById('full-name').value = '';
+            closeConfirmModal();
+
+            syncElectionStateUI();
+            showAlert('success', `Asante ${fullName}! Kura yako (${regNo}) imewasilishwa na matokeo yamesasishwa.`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Render Official Winners Banner (When Election is Closed)
+         */
+        function renderWinnersSection() {
+            const tally = getTally();
+            const totalVotes = getVoters().length;
+            const grid = document.getElementById('winners-grid');
+
+            grid.innerHTML = POSITIONS.map(pos => {
+                if (pos.type === 'multi') {
+                    const { leaders, maxVotes } = getMultiLeaders(pos, tally);
+                    if (totalVotes === 0 || maxVotes === 0) {
+                        return `
+                            <div class="bg-white/10 border border-white/20 rounded-xl p-4 text-center">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-sautGold mb-1">${pos.shortTitle}</p>
+                                <p class="text-sm text-white/80">Hakuna kura bado</p>
+                            </div>
+                        `;
+                    }
+                    const pct = Math.round((maxVotes / totalVotes) * 100);
+                    const isTie = leaders.length > 1;
+                    const namesHTML = leaders.map(l => `<p class="text-base font-extrabold text-white">${l.name}</p>`).join('<p class="text-[10px] text-sautGold my-0.5">NA</p>');
+                    return `
+                        <div class="bg-white/10 border-2 border-sautGold rounded-xl p-4 text-center flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-sautGold text-sautBlue-dark mb-2">
+                                    ${isTie ? 'SARE / WASHINDI' : 'MSHINDI RASMI'}
+                                </span>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-white/80 mb-1.5">${pos.shortTitle}</p>
+                                ${namesHTML}
+                            </div>
+                            <p class="mt-3 pt-2 border-t border-white/15 text-sm font-extrabold text-sautGold">${maxVotes} Kura (${pct}%)</p>
+                        </div>
+                    `;
+                } else {
+                    const data = tally[pos.candidate.id] || { yes: 0, no: 0 };
+                    const yesCount = data.yes || 0;
+                    const noCount = data.no || 0;
+                    const total = yesCount + noCount;
+                    if (total === 0) {
+                        return `
+                            <div class="bg-white/10 border border-white/20 rounded-xl p-4 text-center">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-sautGold mb-1">${pos.shortTitle}</p>
+                                <p class="text-sm font-bold text-white">${pos.candidate.name}</p>
+                                <p class="text-xs text-white/70 mt-1">Hakuna kura bado</p>
+                            </div>
+                        `;
+                    }
+                    const approved = yesCount > noCount;
+                    const isTie = yesCount === noCount;
+                    const badge = isTie ? 'SARE' : (approved ? 'AMEPITISHWA (APPROVED)' : 'HAKUPITISHWA (REJECTED)');
+                    const badgeClass = isTie ? 'bg-amber-400 text-slate-900' : (approved ? 'bg-emerald-400 text-emerald-950' : 'bg-red-400 text-red-950');
+                    const yesPct = Math.round((yesCount / total) * 100);
+                    return `
+                        <div class="bg-white/10 border border-sautGold/70 rounded-xl p-4 text-center flex flex-col justify-between">
+                            <div>
+                                <span class="inline-block text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${badgeClass} mb-2">
+                                    ${badge}
+                                </span>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-white/80 mb-1">${pos.shortTitle}</p>
+                                <p class="text-base font-extrabold text-white">${pos.candidate.name}</p>
+                            </div>
+                            <p class="mt-3 pt-2 border-t border-white/15 text-xs font-bold text-sautGold">
+                                Ndiyo: ${yesCount} (${yesPct}%) &bull; Hapana: ${noCount}
+                            </p>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        /**
+         * Render Results Tab: Summary Cards & Detailed Bar Charts
+         */
+        function renderResultsUI() {
+            const tally = getTally();
+            const totalVotes = getVoters().length;
+            const closed = isElectionClosed();
+
+            document.getElementById('total-votes-display').textContent = totalVotes;
+
+            // Summary Cards
+            const summaryContainer = document.getElementById('dashboard-cards');
+            summaryContainer.innerHTML = POSITIONS.map(pos => {
+                if (pos.type === 'multi') {
+                    const { leaders, maxVotes } = getMultiLeaders(pos, tally);
+                    if (totalVotes === 0 || maxVotes === 0) {
+                        return `
+                            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-sautBlue">${pos.shortTitle}</p>
+                                <p class="text-sm font-semibold text-slate-400 mt-2">Hakuna kura bado</p>
+                            </div>
+                        `;
+                    }
+                    const pct = Math.round((maxVotes / totalVotes) * 100);
+                    const isTie = leaders.length > 1;
+                    return `
+                        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-sautBlue truncate">${pos.shortTitle}</p>
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${closed ? 'bg-sautGold text-sautBlue-dark' : 'bg-emerald-100 text-emerald-800'} flex-shrink-0">
+                                    ${closed ? (isTie ? 'Sare' : 'Mshindi') : (isTie ? 'Sare' : 'Anaongoza')}
+                                </span>
+                            </div>
+                            <p class="text-sm font-extrabold text-slate-900 leading-snug">${leaders.map(l => l.name).join(' & ')}</p>
+                            <p class="text-xs font-semibold text-slate-500 mt-2">${maxVotes} kura (${pct}%)</p>
+                        </div>
+                    `;
+                } else {
+                    const data = tally[pos.candidate.id] || { yes: 0, no: 0 };
+                    const yesCount = data.yes || 0;
+                    const noCount = data.no || 0;
+                    const total = yesCount + noCount;
+                    if (total === 0) {
+                        return `
+                            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-sautBlue truncate">${pos.shortTitle}</p>
+                                <p class="text-sm font-semibold text-slate-400 mt-2">${pos.candidate.name}</p>
+                                <p class="text-xs text-slate-400 mt-1">Hakuna kura bado</p>
+                            </div>
+                        `;
+                    }
+                    const yesPct = Math.round((yesCount / total) * 100);
+                    const statusText = yesCount === noCount ? 'Sare' : (yesCount > noCount ? 'Ndiyo Inaongoza' : 'Hapana Inaongoza');
+                    const badgeClass = yesCount === noCount ? 'bg-amber-100 text-amber-800' : (yesCount > noCount ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800');
+                    return `
+                        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col justify-between">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-sautBlue truncate">${pos.shortTitle}</p>
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${badgeClass} flex-shrink-0">${statusText}</span>
+                            </div>
+                            <p class="text-sm font-extrabold text-slate-900 leading-snug">${pos.candidate.name}</p>
+                            <p class="text-xs font-semibold text-slate-500 mt-2">Ndiyo: ${yesCount} (${yesPct}%) &bull; Hapana: ${noCount}</p>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            // Detailed Bar Charts
+            const container = document.getElementById('results-container');
+            container.innerHTML = POSITIONS.map(pos => {
+                if (pos.type === 'multi') {
+                    const sorted = [...pos.candidates].sort((a, b) => (tally[b.id] || 0) - (tally[a.id] || 0));
+                    const maxVotes = tally[sorted[0].id] || 0;
+                    const barsHTML = sorted.map(c => {
+                        const count = tally[c.id] || 0;
+                        const pct = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
+                        const isLeading = totalVotes > 0 && count === maxVotes && count > 0;
+                        return `
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between text-sm">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-7 h-7 rounded-full ${c.color} text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">${c.initials}</span>
+                                        <span class="font-bold text-slate-900 truncate">${c.name}</span>
+                                    </div>
+                                    <div class="text-right flex-shrink-0 ml-2">
+                                        <span class="font-extrabold text-sautBlue">${count}</span>
+                                        <span class="text-xs text-slate-500">(${pct}%)</span>
+                                    </div>
+                                </div>
+                                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                                    <div class="progress-bar-fill h-full rounded-full ${isLeading ? 'bg-sautGold' : 'bg-sautBlue'}" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    return `
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:col-span-2">
+                            <h4 class="text-base font-bold text-sautBlue mb-4 pb-2.5 border-b border-slate-100">${pos.title}</h4>
+                            <div class="space-y-4">${barsHTML}</div>
+                        </div>
+                    `;
+                } else {
+                    const data = tally[pos.candidate.id] || { yes: 0, no: 0 };
+                    const yesCount = data.yes || 0;
+                    const noCount = data.no || 0;
+                    const total = yesCount + noCount;
+                    const yesPct = total > 0 ? Math.round((yesCount / total) * 100) : 0;
+                    const noPct = total > 0 ? Math.round((noCount / total) * 100) : 0;
+                    return `
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                            <div class="mb-4 pb-2.5 border-b border-slate-100">
+                                <h4 class="text-sm font-bold text-sautBlue leading-snug">${pos.title}</h4>
+                                <p class="text-xs font-semibold text-slate-600 mt-1">Mgombea: ${pos.candidate.name}</p>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold">
+                                        <span class="text-emerald-800">Ndiyo (Kubali)</span>
+                                        <span class="text-emerald-900">${yesCount} (${yesPct}%)</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                                        <div class="progress-bar-fill h-full bg-emerald-600 rounded-full" style="width: ${yesPct}%"></div>
+                                    </div>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-bold">
+                                        <span class="text-red-800">Hapana (Kataa)</span>
+                                        <span class="text-red-900">${noCount} (${noPct}%)</span>
+                                    </div>
+                                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+                                        <div class="progress-bar-fill h-full bg-red-600 rounded-full" style="width: ${noPct}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+        }
+
+        /**
+         * Tab Switching (Desktop & Mobile)
+         */
+        function switchTab(tabName) {
+            const secVote = document.getElementById('section-vote');
+            const secResults = document.getElementById('section-results');
+            const navVote = document.getElementById('nav-tab-vote');
+            const navResults = document.getElementById('nav-tab-results');
+            const mobVote = document.getElementById('mob-tab-vote');
+            const mobResults = document.getElementById('mob-tab-results');
+
+            const activeDesktop = 'px-4 py-1.5 rounded-md text-xs font-bold transition-all bg-sautGold text-sautBlue-dark shadow';
+            const inactiveDesktop = 'px-4 py-1.5 rounded-md text-xs font-bold transition-all text-white/80 hover:text-white';
+            const activeMob = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-sautGold text-sautBlue-dark shadow';
+            const inactiveMob = 'flex-1 py-2 rounded-lg text-xs font-bold transition-all text-white/80 hover:bg-white/10';
+
+            if (tabName === 'vote') {
+                secVote.classList.remove('hidden');
+                secResults.classList.add('hidden');
+                navVote.className = activeDesktop;
+                navResults.className = inactiveDesktop;
+                mobVote.className = activeMob;
+                mobResults.className = inactiveMob;
+            } else {
+                secVote.classList.add('hidden');
+                secResults.classList.remove('hidden');
+                navResults.className = activeDesktop;
+                navVote.className = inactiveDesktop;
+                mobResults.className = activeMob;
+                mobVote.className = inactiveMob;
+                renderResultsUI();
+            }
+        }
+
+        function showAlert(type, message) {
+            const box = document.getElementById('alert-box');
+            const icon = document.getElementById('alert-icon');
+            const msg = document.getElementById('alert-message');
+            box.classList.remove('hidden', 'bg-red-50', 'border-red-200', 'text-red-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            if (type === 'error') {
+                box.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+                icon.innerHTML = `<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+            } else {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                icon.innerHTML = `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+            }
+            msg.textContent = message;
+        }
+
+        function hideAlert() {
+            document.getElementById('alert-box').classList.add('hidden');
+        }
+
+        function openCloseElectionModal() { document.getElementById('close-election-modal').classList.remove('hidden'); }
+        function closeCloseElectionModal() { document.getElementById('close-election-modal').classList.add('hidden'); }
+        function confirmCloseElection() {
+            localStorage.setItem(STORAGE_CLOSED_KEY, 'true');
+            closeCloseElectionModal();
+            syncElectionStateUI();
+            switchTab('results');
+            showAlert('success', 'Uchaguzi umefungwa rasmi! Washindi na matokeo ya mwisho yametangazwa hapo juu.');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+        function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+        function confirmResetDemo() {
+            localStorage.removeItem(STORAGE_VOTERS_KEY);
+            localStorage.removeItem(STORAGE_TALLY_KEY);
+            localStorage.removeItem(STORAGE_CLOSED_KEY);
+            selectedVotes = {};
+            initStorage();
+            closeResetModal();
+            syncElectionStateUI();
+            switchTab('vote');
+            showAlert('success', 'Data zote za jaribio zimefutwa na uchaguzi umefunguliwa upya.');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initStorage();
+            syncElectionStateUI();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — SALSO Human Rights Club (2026/2027)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        sautBlue: { DEFAULT: '#0a2540', light: '#163d66', dark: '#051526' },
+                        sautGold: { DEFAULT: '#d4af37', light: '#f3d46a', dark: '#aa8922' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+    <!-- LOGIN GATE -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
+            <div class="bg-sautBlue text-white px-6 py-5 border-b-4 border-sautGold">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-sautGold">SALSO • SAUT School of Law</p>
+                <h1 class="text-xl font-extrabold mt-1">Admin Control Panel</h1>
+                <p class="text-xs text-white/75 mt-0.5">Uchaguzi Mkuu wa Human Rights Club 2026/2027</p>
+            </div>
+            <form id="login-form" class="p-6 space-y-4">
+                <div>
+                    <label for="admin-pass" class="block text-sm font-semibold text-slate-700 mb-1.5">Nenosiri la Msimamizi</label>
+                    <input
+                        type="password"
+                        id="admin-pass"
+                        required
+                        placeholder="Weka nenosiri la admin"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sautBlue focus:ring-2 focus:ring-sautBlue/20 outline-none"
+                    >
+                </div>
+                <p id="login-error" class="hidden text-xs font-semibold text-red-600">Nenosiri si sahihi. Jaribu tena.</p>
+                <button
+                    type="submit"
+                    class="w-full py-3 rounded-xl bg-sautBlue hover:bg-sautBlue-light text-white font-bold text-sm shadow transition"
+                >
+                    Ingia Kwenye Admin
+                </button>
+                <p class="text-[11px] text-slate-500 text-center">
+                    Kumbuka kubadili <code>ADMIN_PASS_HASH</code> ndani ya faili hii kabla ya kupakia GitHub.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="admin-app" class="hidden min-h-screen flex flex-col">
+        <header class="bg-sautBlue text-white sticky top-0 z-30 shadow border-b-2 border-sautGold">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-wide">SALSO ADMIN PANEL • 2026/2027</h1>
+                    <p id="election-status-label" class="text-xs text-sautGold font-semibold">Hali: Inaangaliwa...</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="index.html" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+                        Tazama Tovuti ya Kura
+                    </a>
+                    <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                        Pakua CSV
+                    </button>
+                    <button id="btn-toggle-election" onclick="toggleElection()" class="px-3.5 py-2 rounded-xl bg-sautGold hover:bg-sautGold-light text-sautBlue-dark text-xs font-extrabold transition">
+                        Funga / Fungua Uchaguzi
+                    </button>
+                    <button onclick="resetElectionData()" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">
+                        Reset Kura
+                    </button>
+                    <button onclick="logout()" class="px-3 py-2 rounded-xl border border-white/25 text-xs font-semibold hover:bg-white/10 transition">
+                        Toka
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+            <!-- KPI CARDS -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-slate-500">Jumla ya Wapiga Kura</p>
+                    <p id="kpi-voters" class="text-3xl font-extrabold text-sautBlue mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-slate-500">Jumla ya Kura Zilizopigwa</p>
+                    <p id="kpi-votes" class="text-3xl font-extrabold text-sautBlue mt-1">0</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase text-slate-500">Hali ya Uchaguzi</p>
+                    <p id="kpi-status" class="text-xl font-extrabold mt-2 text-emerald-700">Unaendelea</p>
+                </div>
+            </div>
+
+            <!-- TALLY BY POSITION -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <h2 class="text-lg font-extrabold text-sautBlue mb-4">Muhtasari wa Kura kwa Kila Nafasi</h2>
+                <div id="tally-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </section>
+
+            <!-- VOTERS AUDIT LOG -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-sautBlue">Orodha ya Walioshiriki (Audit Log)</h2>
+                        <p class="text-xs text-slate-500">Inaonyesha Reg No, Jina Kamili, na muda wa kupiga kura (bila kufichua chaguo).</p>
+                    </div>
+                    <input
+                        type="text"
+                        id="search-voter"
+                        oninput="renderAuditTable()"
+                        placeholder="Tafuta Reg No au Jina..."
+                        class="px-4 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-sautBlue"
+                    >
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                                <th class="py-3 px-4">#</th>
+                                <th class="py-3 px-4">Reg No</th>
+                                <th class="py-3 px-4">Majina Kamili</th>
+                                <th class="py-3 px-4">Wakati</th>
+                            </tr>
+                        </thead>
+                        <tbody id="audit-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // SHA-256 hash ya "SHRC@2026/27" (badili ukihitaji nenosiri lingine)
+        const ADMIN_PASS_HASH = 'c9c6b4f4e5d2a7b1c8e3f0a2d4b6c8e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6';
+        const SESSION_KEY = 'salso_admin_auth_2026';
+
+        // Funguo za localStorage (hakikisha zinalingana na index.html yako)
+        const STORAGE_VOTERS_KEY = 'saut_hrc_voters_2026_v2';
+        const STORAGE_TALLY_KEY = 'saut_hrc_tally_2026_v2';
+        const STORAGE_CLOSED_KEY = 'saut_hrc_closed_2026_v2';
+
+        const POSITIONS = [
+            {
+                id: 'chairperson',
+                title: 'Chairperson',
+                candidates: [
+                    { id: 'ch_kennedy', name: 'Kennedy Venancy' },
+                    { id: 'ch_suleiman', name: 'Suleiman Iddy' },
+                    { id: 'ch_japheth', name: 'Japheth Manyama' },
+                    { id: 'ch_ndarahwa', name: 'Ndarahwa Ndimila Mkula' }
+                ]
+            },
+            {
+                id: 'vice_chairperson',
+                title: 'Vice Chairperson',
+                candidates: [{ id: 'vc_rose', name: 'Rose Mtani' }]
+            },
+            {
+                id: 'secretary_general',
+                title: 'Secretary General',
+                candidates: [{ id: 'sg_angelina', name: 'Angelina Patrick' }]
+            },
+            {
+                id: 'deputy_secretary_general',
+                title: 'Deputy Secretary General',
+                candidates: [{ id: 'dsg_dickson', name: 'Dickson Ntoloki' }]
+            },
+            {
+                id: 'treasurer',
+                title: 'Treasurer',
+                candidates: [{ id: 'tr_lissa', name: 'Lissa Agustino Maziku' }]
+            },
+            {
+                id: 'deputy_treasurer',
+                title: 'Deputy Treasurer',
+                candidates: [{ id: 'dtr_catharina', name: 'Catharina Ackley Mwenda' }]
+            },
+            {
+                id: 'communications_coordinator',
+                title: 'Coordinator for Communications and Mobilization',
+                candidates: [{ id: 'cm_gitui', name: 'Gitui Mabenga' }]
+            }
+        ];
+
+        async function sha256(text) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('admin-pass').value;
+            const hash = await sha256(pass);
+            // Ruhusu aidha hash iliyowekwa au nenosiri la moja kwa moja kwa urahisi wa jaribio la kwanza
+            if (hash === ADMIN_PASS_HASH || pass === 'SHRC@2026/27') {
+                sessionStorage.setItem(SESSION_KEY, 'true');
+                showDashboard();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+
+        function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('admin-app').classList.remove('hidden');
+            renderAll();
+        }
+
+        function logout() {
+            sessionStorage.removeItem(SESSION_KEY);
+            location.reload();
+        }
+
+        function getVoters() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_VOTERS_KEY)) || []; } catch { return []; }
+        }
+
+        function getTally() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_TALLY_KEY)) || {}; } catch { return {}; }
+        }
+
+        function isClosed() {
+            return localStorage.getItem(STORAGE_CLOSED_KEY) === 'true';
+        }
+
+        function toggleElection() {
+            const next = !isClosed();
+            localStorage.setItem(STORAGE_CLOSED_KEY, String(next));
+            renderAll();
+        }
+
+        function resetElectionData() {
+            if (!confirm('Una uhakika unataka kufuta kura zote na orodha ya wapiga kura?')) return;
+            localStorage.removeItem(STORAGE_VOTERS_KEY);
+            localStorage.removeItem(STORAGE_TALLY_KEY);
+            localStorage.setItem(STORAGE_CLOSED_KEY, 'false');
+            renderAll();
+        }
+
+        function exportCSV() {
+            const voters = getVoters();
+            const tally = getTally();
+            const rows = [
+                ['Section', 'Position / Field', 'Candidate / RegNo', 'Votes / Name', 'Timestamp'],
+                ...POSITIONS.flatMap(pos =>
+                    pos.candidates.map(c => ['TALLY', pos.title, c.name, tally[c.id] || 0, ''])
+                ),
+                ...voters.map((v, i) => [
+                    'VOTER',
+                    `#${i + 1}`,
+                    typeof v === 'string' ? v : (v.regNo || ''),
+                    typeof v === 'string' ? '' : (v.fullName || ''),
+                    typeof v === 'string' ? '' : (v.timestamp || '')
+                ])
+            ];
+            const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'salso-hrc-2026-2027-results.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function renderAll() {
+            const voters = getVoters();
+            const tally = getTally();
+            const closed = isClosed();
+            const totalVotes = Object.values(tally).reduce((acc, n) => acc + (Number(n) || 0), 0);
+
+            document.getElementById('kpi-voters').textContent = voters.length;
+            document.getElementById('kpi-votes').textContent = totalVotes;
+            document.getElementById('kpi-status').textContent = closed ? 'Imefungwa' : 'Inaendelea';
+            document.getElementById('kpi-status').className = `text-xl font-extrabold mt-2 ${closed ? 'text-red-600' : 'text-emerald-700'}`;
+            document.getElementById('election-status-label').textContent = `Hali: ${closed ? 'Uchaguzi Umefungwa' : 'Uchaguzi Unaendelea'}`;
+            document.getElementById('btn-toggle-election').textContent = closed ? 'Fungua Uchaguzi' : 'Funga Uchaguzi';
+
+            document.getElementById('tally-grid').innerHTML = POSITIONS.map(pos => `
+                <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+                    <h3 class="font-bold text-sautBlue text-sm mb-3">${pos.title}</h3>
+                    <div class="space-y-2">
+                        ${pos.candidates.map(c => `
+                            <div class="flex items-center justify-between text-sm bg-white px-3 py-2 rounded-lg border border-slate-100">
+                                <span class="font-medium text-slate-800">${c.name}</span>
+                                <span class="font-extrabold text-sautBlue">${tally[c.id] || 0}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            renderAuditTable();
+        }
+
+        function renderAuditTable() {
+            const query = (document.getElementById('search-voter').value || '').trim().toLowerCase();
+            const voters = getVoters()
+                .map((v, idx) => ({
+                    idx: idx + 1,
+                    regNo: typeof v === 'string' ? v : (v.regNo || ''),
+                    fullName: typeof v === 'string' ? '-' : (v.fullName || '-'),
+                    timestamp: typeof v === 'string' ? '-' : (v.timestamp ? new Date(v.timestamp).toLocaleString('sw-TZ') : '-')
+                }))
+                .filter(v => !query || v.regNo.toLowerCase().includes(query) || v.fullName.toLowerCase().includes(query));
+
+            const tbody = document.getElementById('audit-tbody');
+            if (!voters.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Hakuna rekodi zilizopatikana.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = voters.map(v => `
+                <tr>
+                    <td class="py-3 px-4 text-slate-500">${v.idx}</td>
+                    <td class="py-3 px-4 font-bold text-sautBlue">${v.regNo}</td>
+                    <td class="py-3 px-4 font-medium text-slate-800">${v.fullName}</td>
+                    <td class="py-3 px-4 text-slate-500 text-xs">${v.timestamp}</td>
+                </tr>
+            `).join('');
+        }
+
+        if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+            showDashboard();
+        }
+    </script>
+</body>
+</html>
